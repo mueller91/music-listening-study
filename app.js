@@ -90,7 +90,7 @@ $("startform").addEventListener("submit", e => {
   show("trial"); load(0);
 });
 
-fetch("clips.json").then(r => r.json()).then(c => {
+fetch("clips.json?v=3").then(r => r.json()).then(c => {
   clips = c;
   send([]);  // flush anything left from an interrupted session
   if (S && S.i >= S.order.length) finish();

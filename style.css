@@ -23,5 +23,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #real{background:var(--real);border-color:var(--real)}
 #ai{background:var(--fake);border-color:var(--fake)}
 .choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.choice br{display:none}
 .choice small{font-size:14px;font-weight:500;opacity:.9}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
