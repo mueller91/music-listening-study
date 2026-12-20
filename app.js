@@ -1,7 +1,7 @@
 // Two-cohort listening study. Each participant hears every clip once, as version A (original) or B (controlled),
 // according to a counterbalanced list; clip order is shuffled per participant. No feedback until the end.
 {
-const VERSION = 1, MIN_LISTEN = 5;   // seconds before the answer buttons unlock (or the clip's end)
+const VERSION = 2, MIN_LISTEN = 5;   // seconds before the answer buttons unlock (or the clip's end)
 const $ = id => document.getElementById(id);
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem("mls_" + k)); } catch { return null; } },
@@ -11,6 +11,7 @@ const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.t
 function rng(seed) { let s = parseInt(seed.slice(0, 8), 16) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32; }
 
 let S = store.get("state");
+if (S && S.v !== VERSION) S = null;   // progress from an older stimulus set: start over
 let clips = [], audio = new Audio(), trialStart = 0, listened = 0, plays = 0, timer = null;
 audio.preload = "auto";
 
@@ -30,7 +31,7 @@ function load(i) {
   const c = S.order[i];
   const v = clips.find(x => x.id === c.id).a0 === (S.list === 0) ? "a" : "b";
   c.v = v;
-  audio.src = `audio/${c.id}_${v}.mp3`;
+  audio.src = `audio/${c.id}_${v}.mp3?v=${VERSION}`;   // new stimulus set reuses file names: bust the cache
   listened = 0; plays = 0; trialStart = performance.now();
   $("k").textContent = i + 1; $("n").textContent = S.order.length;
   $("bar").style.width = (100 * i / S.order.length) + "%";
@@ -85,12 +86,12 @@ $("startform").addEventListener("submit", e => {
   const order = clips.map(c => ({ id: c.id }));
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const src = (new URLSearchParams(location.search).get("src") || "direct").replace(/[^\w-]/g, "").slice(0, 32);
-  S = { pid, src, list: Math.floor(r() * 2), hp: new FormData(e.target).get("hp"), order, i: 0, answers: [] };
+  S = { v: VERSION, pid, src, list: Math.floor(r() * 2), hp: new FormData(e.target).get("hp"), order, i: 0, answers: [] };
   store.set("state", S);
   show("trial"); load(0);
 });
 
-fetch("clips.json?v=3").then(r => r.json()).then(c => {
+fetch("clips.json?v=5").then(r => r.json()).then(c => {
   clips = c;
   send([]);  // flush anything left from an interrupted session
   if (S && S.i >= S.order.length) finish();
