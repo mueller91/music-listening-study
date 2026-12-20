@@ -27,3 +27,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .choice small{font-size:14px;font-weight:500;opacity:.9}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 .note{color:var(--mut);font-size:14px;text-align:center;margin:18px 0 0}
+textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.fblabel{display:block;min-height:0;font-weight:600;margin:24px 0 8px}
+.opt{font-weight:400;color:var(--mut)}
+.fbbtns{display:flex;gap:12px;margin-top:12px}
+button.ghost{background:transparent;color:var(--acc)}

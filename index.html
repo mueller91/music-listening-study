@@ -8,7 +8,7 @@
 <meta property="og:title" content="Real or AI? A music listening study">
 <meta property="og:description" content="Listen to 40 short music clips and decide: made by humans or by AI? About 12 minutes, anonymous.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -41,11 +41,18 @@
   <section id="done" hidden>
     <h1>Thank you!</h1>
     <p class="lead">You classified <b id="score"></b> of <b id="total"></b> clips correctly.</p>
+    <form id="fbform">
+      <label for="fb" class="fblabel">What did you listen for when deciding? <span class="opt">(optional)</span></label>
+      <textarea id="fb" rows="4" maxlength="1000" placeholder="e.g. the voice, the sound quality, the lyrics …"></textarea>
+      <div class="fbbtns"><button type="submit">Send</button><button type="button" id="fbskip" class="ghost">Skip</button></div>
+    </form>
+    <div id="debrief" hidden>
     <p>Some clips were played in their original form and some after we evened out loudness, bandwidth and similar technical properties. We want to find out whether such properties influence how people judge music. Please don't tell others which clips you think were AI.</p>
+    </div>
     <p id="sendstate" class="hint"></p>
   </section>
 </main>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

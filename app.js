@@ -77,8 +77,30 @@ function finish() {
   $("score").textContent = S.answers.filter(Boolean).length;
   $("total").textContent = S.answers.length;
   send([]);
+  if (S.fb) { $("fbform").hidden = true; $("debrief").hidden = false; }
   $("sendstate").textContent = window.STUDY_ENDPOINT ? "" : "(Test mode: answers were not sent.)";
 }
+
+// Optional free text, asked before the debrief so the explanation does not prime the answer. The results sheet caps
+// each cell at 200 characters, so the text goes out in chunks (trial fb1, fb2, ...); a leading =+-@ is escaped so the
+// sheet never reads it as a formula.
+function feedback(text) {
+  text = text.trim().slice(0, 1000);
+  if (text) {
+    const rows = [];
+    for (let k = 0; k * 190 < text.length; k++) {
+      let part = text.slice(k * 190, (k + 1) * 190);
+      if (/^[=+\-@]/.test(part)) part = "'" + part;
+      rows.push({ pid: S.pid, src: S.src, list: S.list, hp: S.hp, v: VERSION, trial: "fb" + (k + 1), answer: part,
+                  ts: new Date().toISOString() });
+    }
+    send(rows);
+  }
+  S.fb = true; store.set("state", S);
+  $("fbform").hidden = true; $("debrief").hidden = false;
+}
+$("fbform").addEventListener("submit", e => { e.preventDefault(); feedback($("fb").value); });
+$("fbskip").addEventListener("click", () => feedback(""));
 
 $("startform").addEventListener("submit", e => {
   e.preventDefault();
@@ -91,7 +113,7 @@ $("startform").addEventListener("submit", e => {
   show("trial"); load(0);
 });
 
-fetch("clips.json?v=5").then(r => r.json()).then(c => {
+fetch("clips.json?v=6").then(r => r.json()).then(c => {
   clips = c;
   send([]);  // flush anything left from an interrupted session
   if (S && S.i >= S.order.length) finish();
