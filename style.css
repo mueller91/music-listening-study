@@ -26,3 +26,4 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .choice br{display:none}
 .choice small{font-size:14px;font-weight:500;opacity:.9}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
+.note{color:var(--mut);font-size:14px;text-align:center;margin:18px 0 0}
