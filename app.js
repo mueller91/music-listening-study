@@ -10,6 +10,30 @@ const store = {
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
 function rng(seed) { let s = parseInt(seed.slice(0, 8), 16) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32; }
 
+// UI language: saved choice, else the first browser language we support, else English. Recorded with every answer.
+const LANG_CODES = window.LANGS.map(l => l[0]);
+let lang = store.get("lang");
+if (!LANG_CODES.includes(lang))
+  lang = (navigator.languages || [navigator.language || "en"]).map(l => String(l).slice(0, 2).toLowerCase())
+           .find(l => LANG_CODES.includes(l)) || "en";
+const t = (k, v = {}) => (window.I18N[lang][k] ?? window.I18N.en[k]).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+let playState = "play", hintState = "listen";
+function render() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  for (const el of document.querySelectorAll("[data-i]")) el.textContent = t(el.dataset.i);
+  for (const el of document.querySelectorAll("[data-i-ph]")) el.placeholder = t(el.dataset.iPh);
+  for (const el of document.querySelectorAll("[data-i-aria]")) el.setAttribute("aria-label", t(el.dataset.iAria));
+  $("play").textContent = t(playState);
+  $("hint").textContent = hintState === "listen" ? t("listen", { n: MIN_LISTEN }) : t("rof");
+  if (S && S.answers) $("scoreline").textContent = t("score", { s: S.answers.filter(Boolean).length, n: S.answers.length });
+  $("sendstate").textContent = window.STUDY_ENDPOINT ? "" : t("testmode");
+}
+const sel = $("lang");
+for (const [code, flag, name] of window.LANGS) sel.add(new Option(`${flag} ${name}`, code));
+sel.value = lang;
+sel.addEventListener("change", () => { lang = sel.value; store.set("lang", lang); render(); });
+
 let S = store.get("state");
 if (S && S.v !== VERSION) S = null;   // progress from an older stimulus set: start over
 let clips = [], audio = new Audio(), trialStart = 0, listened = 0, plays = 0, timer = null;
@@ -36,23 +60,22 @@ function load(i) {
   $("k").textContent = i + 1; $("n").textContent = S.order.length;
   $("bar").style.width = (100 * i / S.order.length) + "%";
   $("real").disabled = $("ai").disabled = true;
-  $("play").textContent = "Play"; $("play").classList.remove("on");
-  $("hint").textContent = `Listen for at least ${MIN_LISTEN} seconds, then decide.`;
+  playState = "play"; hintState = "listen"; $("play").classList.remove("on"); render();
 }
 
-function unlock() { $("real").disabled = $("ai").disabled = false; $("hint").textContent = "Real or fake?"; }
+function unlock() { $("real").disabled = $("ai").disabled = false; hintState = "rof"; render(); }
 
 audio.addEventListener("timeupdate", () => {
   listened = Math.max(listened, audio.currentTime);
   if (listened >= Math.min(MIN_LISTEN, (audio.duration || 99) - 0.2)) unlock();
 });
-audio.addEventListener("ended", () => { unlock(); $("play").textContent = "Play again"; $("play").classList.remove("on"); });
+audio.addEventListener("ended", () => { unlock(); playState = "playAgain"; $("play").classList.remove("on"); render(); });
 
 $("play").addEventListener("click", () => {
-  if (!audio.paused) { audio.pause(); $("play").textContent = "Play"; $("play").classList.remove("on"); return; }
+  if (!audio.paused) { audio.pause(); playState = "play"; $("play").classList.remove("on"); render(); return; }
   if (audio.ended) audio.currentTime = 0;
   plays++;
-  audio.play().then(() => { $("play").textContent = "Pause"; $("play").classList.add("on"); }).catch(() => {});
+  audio.play().then(() => { playState = "pause"; $("play").classList.add("on"); render(); }).catch(() => {});
 });
 
 function answer(fake) {
@@ -63,7 +86,7 @@ function answer(fake) {
   send([{ pid: S.pid, src: S.src, list: S.list, hp: S.hp, v: VERSION, trial: i + 1, clip: c.id, cohort: c.v.toUpperCase(),
           answer: fake ? "ai" : "real", truth: clip.real ? "real" : "ai", correct,
           rt_ms: Math.round(performance.now() - trialStart), listened_s: +listened.toFixed(2), plays,
-          ua: navigator.userAgent.slice(0, 160), ts: new Date().toISOString() }]);
+          ua: `[${lang}] ${navigator.userAgent}`.slice(0, 160), ts: new Date().toISOString() }]);
   S.i++; store.set("state", S);
   if (S.i >= S.order.length) return finish();
   load(S.i);
@@ -74,11 +97,9 @@ $("ai").addEventListener("click", () => answer(true));
 
 function finish() {
   show("done");
-  $("score").textContent = S.answers.filter(Boolean).length;
-  $("total").textContent = S.answers.length;
   send([]);
   if (S.fb) { $("fbform").hidden = true; $("debrief").hidden = false; }
-  $("sendstate").textContent = window.STUDY_ENDPOINT ? "" : "(Test mode: answers were not sent.)";
+  render();
 }
 
 // Optional free text, asked before the debrief so the explanation does not prime the answer. The results sheet caps
@@ -92,7 +113,7 @@ function feedback(text) {
       let part = text.slice(k * 190, (k + 1) * 190);
       if (/^[=+\-@]/.test(part)) part = "'" + part;
       rows.push({ pid: S.pid, src: S.src, list: S.list, hp: S.hp, v: VERSION, trial: "fb" + (k + 1), answer: part,
-                  ts: new Date().toISOString() });
+                  ua: `[${lang}]`, ts: new Date().toISOString() });
     }
     send(rows);
   }
@@ -113,7 +134,8 @@ $("startform").addEventListener("submit", e => {
   show("trial"); load(0);
 });
 
-fetch("clips.json?v=6").then(r => r.json()).then(c => {
+render();
+fetch("clips.json?v=7").then(r => r.json()).then(c => {
   clips = c;
   send([]);  // flush anything left from an interrupted session
   if (S && S.i >= S.order.length) finish();
