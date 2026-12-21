@@ -1,7 +1,8 @@
 // UI strings. Keys are used by data-i (text), data-i-ph (placeholder) and data-i-aria (aria-label) in index.html
 // and by t() in app.js. {n}, {s} are filled in by t().
 window.LANGS = [["en", "🇬🇧", "English"], ["de", "🇩🇪", "Deutsch"], ["pl", "🇵🇱", "Polski"], ["it", "🇮🇹", "Italiano"],
-                ["fr", "🇫🇷", "Français"]];
+                ["fr", "🇫🇷", "Français"],
+                ["ro", "🇷🇴", "Română"]];
 window.I18N = {
 en: {
   title: "Real or AI?",
@@ -77,5 +78,20 @@ fr: {
   send: "Envoyer", skip: "Passer",
   debrief: "Certains extraits ont été diffusés dans leur forme originale, d'autres après que nous avons harmonisé le volume, la bande passante et d'autres propriétés techniques similaires. Nous voulons savoir si ces propriétés influencent la façon dont les gens jugent la musique. Merci de ne pas dire aux autres quels extraits vous pensez générés par IA.",
   testmode: "(Mode test : les réponses n'ont pas été envoyées.)",
+},
+ro: {
+  title: "Reală sau AI?",
+  lead: "Vei asculta 40 de clipuri muzicale scurte, majoritatea de aproximativ 10 secunde. Pentru fiecare, decide dacă a fost creat de oameni sau generat de AI. Durează aproximativ 10 minute.",
+  info: "Acesta face parte dintr-un studiu de cercetare despre muzica generată de AI, realizat la Fraunhofer AISEC. Participarea este voluntară și anonimă: stocăm răspunsurile tale, timpii de răspuns și tipul de browser sub un ID aleatoriu, dar niciun nume, nicio adresă de e-mail sau adresă IP. Poți renunța oricând; răspunsurile date până în acel moment se păstrează. Pentru întrebări, contactează persoana care ți-a trimis acest link.",
+  hpLegend: "Cum asculți?", hpHead: "Căști", hpSpk: "Difuzoare (laptop, telefon, externe)",
+  consent: "Am cel puțin 18 ani și sunt de acord să particip.", start: "Start",
+  clip: "Clipul", of: "din", playAria: "Redă clipul", play: "Redă", playAgain: "Redă din nou", pause: "Pauză",
+  listen: "Ascultă cel puțin {n} secunde, apoi decide.", rof: "Reală sau falsă?",
+  real: "Reală", realSub: "creată de muzicieni", fake: "Falsă", fakeSub: "generată de AI",
+  thanks: "Mulțumim!", score: "Ai clasificat corect {s} din {n} clipuri.",
+  fbLabel: "La ce ai fost atent(ă) când ai decis?", opt: "(opțional)", fbPh: "de ex. vocea, calitatea sunetului, versurile …",
+  send: "Trimite", skip: "Omite",
+  debrief: "Unele clipuri au fost redate în forma originală, iar altele după ce am uniformizat volumul, lățimea de bandă și alte proprietăți tehnice similare. Vrem să aflăm dacă astfel de proprietăți influențează modul în care oamenii judecă muzica. Te rugăm să nu le spui altora care clipuri crezi că erau generate de AI.",
+  testmode: "(Mod de test: răspunsurile nu au fost trimise.)",
 },
 };
